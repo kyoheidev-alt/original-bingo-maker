@@ -25,12 +25,13 @@ export function BingoCard({
   const opened = new Set(openedCells);
 
   return (
-    <div
-      className="bingo-grid mx-auto w-full max-w-lg"
-      style={{
-        gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
-      }}
-    >
+    <div className="bingo-board mx-auto w-full max-w-lg">
+      <div
+        className="bingo-grid w-full"
+        style={{
+          gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,
+        }}
+      >
       {card.map((label, index) => {
         const isFree = label === FREE_CELL;
         const isOpen = opened.has(index) || isFree;
@@ -57,6 +58,7 @@ export function BingoCard({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

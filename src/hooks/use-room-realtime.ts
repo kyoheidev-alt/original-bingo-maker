@@ -16,17 +16,19 @@ export function useRoomRealtime(roomId: string | undefined) {
     const supabase = createBrowserClient();
     let cancelled = false;
 
-    async function load() {
+    async function loadInitial() {
       setLoading(true);
-      const [{ data: roomData, error: roomError }, { data: playersData, error: playersError }] =
-        await Promise.all([
-          supabase.from("rooms").select("*").eq("id", roomId).single(),
-          supabase
-            .from("players")
-            .select("*")
-            .eq("room_id", roomId)
-            .order("joined_at", { ascending: true }),
-        ]);
+      const [
+        { data: roomData, error: roomError },
+        { data: playersData, error: playersError },
+      ] = await Promise.all([
+        supabase.from("rooms").select("*").eq("id", roomId).single(),
+        supabase
+          .from("players")
+          .select("*")
+          .eq("room_id", roomId)
+          .order("joined_at", { ascending: true }),
+      ]);
 
       if (cancelled) return;
       if (roomError || playersError) {
@@ -39,7 +41,7 @@ export function useRoomRealtime(roomId: string | undefined) {
       setLoading(false);
     }
 
-    void load();
+    void loadInitial();
 
     const channel = supabase
       .channel(`room-${roomId}`)
@@ -58,13 +60,46 @@ export function useRoomRealtime(roomId: string | undefined) {
       .on(
         "postgres_changes",
         {
-          event: "*",
+          event: "INSERT",
           schema: "public",
           table: "players",
           filter: `room_id=eq.${roomId}`,
         },
-        () => {
-          void load();
+        (payload) => {
+          const next = payload.new as Player;
+          setPlayers((prev) => {
+            if (prev.some((p) => p.id === next.id)) return prev;
+            return [...prev, next];
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "players",
+          filter: `room_id=eq.${roomId}`,
+        },
+        (payload) => {
+          const next = payload.new as Player;
+          setPlayers((prev) =>
+            prev.map((p) => (p.id === next.id ? { ...p, ...next } : p)),
+          );
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "players",
+          filter: `room_id=eq.${roomId}`,
+        },
+        (payload) => {
+          const old = payload.old as { id?: string };
+          if (!old.id) return;
+          setPlayers((prev) => prev.filter((p) => p.id !== old.id));
         },
       )
       .subscribe();

@@ -4,11 +4,16 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createRoomAction } from "@/lib/actions/rooms";
 import {
-  dedupePreserveOrder,
+  findDuplicateItems,
   parseCsvItems,
   parseTextItems,
 } from "@/lib/parse-items";
-import { GRID_SIZES, requiredItemCount, type GameMode, type GridSize } from "@/lib/types";
+import {
+  GRID_SIZES,
+  requiredItemCount,
+  type GameMode,
+  type GridSize,
+} from "@/lib/types";
 import { useSessionStore } from "@/store/session-store";
 
 export function CreateRoomForm() {
@@ -22,16 +27,25 @@ export function CreateRoomForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const items = useMemo(() => {
+  const rawItems = useMemo(() => {
     const fromText = parseTextItems(text);
-    const merged = csvPreview ? [...csvPreview, ...fromText] : fromText;
-    return dedupePreserveOrder(merged);
+    return csvPreview ? [...csvPreview, ...fromText] : fromText;
   }, [text, csvPreview]);
 
+  const duplicates = useMemo(() => findDuplicateItems(rawItems), [rawItems]);
+  const items = rawItems;
+
   const needed = requiredItemCount(gridSize);
-  const remaining = needed - items.length;
+  const remaining = needed - (duplicates.length > 0 ? 0 : items.length);
+  const uniqueCount =
+    duplicates.length > 0
+      ? new Set(rawItems).size
+      : items.length;
   const canStart =
-    remaining <= 0 && hostNickname.trim().length > 0 && !pending;
+    duplicates.length === 0 &&
+    remaining <= 0 &&
+    hostNickname.trim().length > 0 &&
+    !pending;
 
   function onCsvFile(file: File | null) {
     if (!file) return;
@@ -39,12 +53,19 @@ export function CreateRoomForm() {
     reader.onload = () => {
       const parsed = parseCsvItems(String(reader.result ?? ""));
       setCsvPreview(parsed);
+      setError(null);
     };
     reader.readAsText(file);
   }
 
   function handleSubmit() {
     setError(null);
+    if (duplicates.length > 0) {
+      setError(
+        `重複している項目があります: ${duplicates.join("、")}`,
+      );
+      return;
+    }
     startTransition(async () => {
       const result = await createRoomAction({
         gridSize,
@@ -117,8 +138,13 @@ export function CreateRoomForm() {
 
       <section className="space-y-3">
         <h2 className="section-title">項目入力</h2>
+        <p className="note-box">
+          ※ 同じ項目を複数回入力しないでください。重複があると同じマスが複数でき、ゲームが正しく進行しません。
+        </p>
         <label className="block space-y-2">
-          <span className="muted text-sm">CSV インポート（1列目を項目として読込）</span>
+          <span className="muted text-sm">
+            CSV インポート（1列目を項目として読込）
+          </span>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -132,10 +158,12 @@ export function CreateRoomForm() {
               CSV プレビュー（{csvPreview.length} 件）
             </p>
             <ul className="max-h-32 list-disc space-y-1 overflow-auto pl-5 text-sm">
-              {csvPreview.slice(0, 50).map((item) => (
-                <li key={item}>{item}</li>
+              {csvPreview.slice(0, 50).map((item, i) => (
+                <li key={`${item}-${i}`}>{item}</li>
               ))}
-              {csvPreview.length > 50 && <li>…ほか {csvPreview.length - 50} 件</li>}
+              {csvPreview.length > 50 && (
+                <li>…ほか {csvPreview.length - 50} 件</li>
+              )}
             </ul>
             <button
               type="button"
@@ -149,16 +177,33 @@ export function CreateRoomForm() {
         <textarea
           className="field min-h-44"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setError(null);
+          }}
           placeholder={"1行に1項目\n例:\nG/1\n1/1\n◢\nスペア"}
         />
-        <p className={`text-sm ${remaining > 0 ? "text-orange-700" : "text-teal-700"}`}>
-          現在 {items.length} 項目
-          {remaining > 0
-            ? `（あと ${remaining} 個必要）`
-            : remaining < 0
-              ? `（余剰 ${-remaining} 個は切り捨て）`
-              : "（ちょうど揃いました）"}
+        {duplicates.length > 0 && (
+          <p className="error-box">
+            重複している項目があります: {duplicates.join("、")}
+          </p>
+        )}
+        <p
+          className={`text-sm font-bold ${
+            duplicates.length > 0 || remaining > 0
+              ? "text-[#f0427b]"
+              : "text-[#2f8fff]"
+          }`}
+        >
+          {duplicates.length > 0
+            ? `重複あり（ユニーク ${uniqueCount} / 入力 ${rawItems.length}）`
+            : `現在 ${items.length} 項目`}
+          {duplicates.length === 0 &&
+            (remaining > 0
+              ? `（あと ${remaining} 個必要）`
+              : remaining < 0
+                ? `（余剰 ${-remaining} 個は切り捨て）`
+                : "（ちょうど揃いました）")}
         </p>
       </section>
 

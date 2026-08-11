@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/evidence
 
 # next.js
 /.next/

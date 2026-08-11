@@ -32,6 +32,18 @@ export async function createRoomAction(
   try {
     const needed = requiredItemCount(input.gridSize);
     const items = input.items.map((i) => i.trim()).filter(Boolean);
+    const seen = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const item of items) {
+      if (seen.has(item)) duplicates.add(item);
+      else seen.add(item);
+    }
+    if (duplicates.size > 0) {
+      return {
+        ok: false,
+        error: `重複している項目があります: ${Array.from(duplicates).join("、")}`,
+      };
+    }
 
     if (items.length < needed) {
       return {

@@ -39,6 +39,32 @@ export function getCenterIndex(gridSize: GridSize): number {
   return Math.floor((gridSize * gridSize) / 2);
 }
 
+/** jsonb などからカード配列を正規化 */
+export function normalizeCard(card: unknown): string[] {
+  if (Array.isArray(card)) return card.map(String);
+  if (card && typeof card === "object") {
+    return Object.values(card as Record<string, unknown>).map(String);
+  }
+  return [];
+}
+
+/** 抽選済み項目に基づく開マス（表示・永続化共通） */
+export function openedCellsForDrawn(
+  card: unknown,
+  gridSize: GridSize,
+  drawnItems: string[],
+  existingOpened: number[] = [],
+): number[] {
+  const cells = normalizeCard(card);
+  const drawn = new Set(drawnItems);
+  const opened = new Set(existingOpened);
+  opened.add(getCenterIndex(gridSize));
+  cells.forEach((label, index) => {
+    if (label !== FREE_CELL && drawn.has(label)) opened.add(index);
+  });
+  return Array.from(opened).sort((a, b) => a - b);
+}
+
 export function getAllLines(gridSize: GridSize): BingoLine[] {
   const lines: BingoLine[] = [];
 

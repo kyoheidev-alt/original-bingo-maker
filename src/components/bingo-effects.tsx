@@ -2,7 +2,7 @@
 
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   isBingo: boolean;
@@ -36,15 +36,20 @@ function playBingoSound() {
 }
 
 export function BingoEffects({ isBingo, bingoCount, muted = false }: Props) {
-  const firedRef = useRef(false);
+  const [dismissed, setDismissed] = useState(false);
+  const lastFiredCountRef = useRef(0);
 
   useEffect(() => {
     if (!isBingo) {
-      firedRef.current = false;
+      setDismissed(false);
+      lastFiredCountRef.current = 0;
       return;
     }
-    if (firedRef.current) return;
-    firedRef.current = true;
+
+    // 初回ビンゴ、またはライン数が増えたときだけ演出
+    if (bingoCount <= lastFiredCountRef.current) return;
+    lastFiredCountRef.current = bingoCount;
+    setDismissed(false);
 
     const end = Date.now() + (bingoCount >= 2 ? 2500 : 1600);
     const frame = () => {
@@ -53,14 +58,14 @@ export function BingoEffects({ isBingo, bingoCount, muted = false }: Props) {
         angle: 60,
         spread: 55,
         origin: { x: 0, y: 0.7 },
-        colors: ["#0d9488", "#f97316", "#fbbf24", "#ffffff"],
+        colors: ["#ff2d8a", "#ffe14a", "#ffffff", "#111111"],
       });
       confetti({
         particleCount: bingoCount >= 2 ? 6 : 3,
         angle: 120,
         spread: 55,
         origin: { x: 1, y: 0.7 },
-        colors: ["#0d9488", "#f97316", "#fbbf24", "#ffffff"],
+        colors: ["#ff2d8a", "#ffe14a", "#ffffff", "#111111"],
       });
       if (Date.now() < end) requestAnimationFrame(frame);
     };
@@ -76,27 +81,36 @@ export function BingoEffects({ isBingo, bingoCount, muted = false }: Props) {
         ? "DOUBLE BINGO!"
         : "BINGO!";
 
+  const visible = isBingo && !dismissed;
+
   return (
     <AnimatePresence>
-      {isBingo && (
+      {visible && (
         <motion.div
           className="bingo-overlay"
+          role="button"
+          tabIndex={0}
+          aria-label="ビンゴ演出を閉じる"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          onClick={() => setDismissed(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setDismissed(true);
+            }
+          }}
         >
           <motion.p
             className="bingo-banner"
             initial={{ scale: 0.3, y: 40, rotate: -8 }}
-            animate={{
-              scale: [0.3, 1.2, 1],
-              y: [40, -10, 0],
-              rotate: [-8, 4, 0],
-            }}
+            animate={{ scale: 1, y: 0, rotate: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 12 }}
           >
             {label}
           </motion.p>
+          <p className="bingo-overlay-hint">タップして閉じる</p>
         </motion.div>
       )}
     </AnimatePresence>

@@ -33,3 +33,14 @@ export function dedupePreserveOrder(items: string[]): string[] {
   }
   return result;
 }
+
+/** 重複している項目を出現順で返す（重複なしなら空配列） */
+export function findDuplicateItems(items: string[]): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item)) dupes.add(item);
+    else seen.add(item);
+  }
+  return Array.from(dupes);
+}
