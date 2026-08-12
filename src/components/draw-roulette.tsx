@@ -12,7 +12,7 @@ type MachineProps = {
   reduced: boolean;
 };
 
-const BALL_COLORS = ["#ff2d8a", "#ffe14a", "#111111", "#ffffff", "#ff6aad"];
+const BALL_COLORS = ["#c4122f", "#e8c547", "#1e3a6e", "#f5ead2", "#8b1e2d"];
 
 function GaraponMachine({
   playing,
@@ -38,9 +38,9 @@ function GaraponMachine({
       <svg viewBox="0 0 320 280" className="garapon-svg">
         <defs>
           <linearGradient id="drumGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ff6aad" />
-            <stop offset="55%" stopColor="#ff2d8a" />
-            <stop offset="100%" stopColor="#c01060" />
+            <stop offset="0%" stopColor="#c4122f" />
+            <stop offset="55%" stopColor="#8b1e2d" />
+            <stop offset="100%" stopColor="#5c1018" />
           </linearGradient>
           <linearGradient id="standGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#333" />
@@ -78,7 +78,7 @@ function GaraponMachine({
 
         <path
           d="M148 188 L172 188 L186 226 L134 226 Z"
-          fill="#ffe14a"
+          fill="#e8c547"
           stroke="#000"
           strokeWidth="3"
         />
@@ -164,7 +164,7 @@ function GaraponMachine({
             cy="118"
             r="12"
             fill="#111"
-            stroke="#ffe14a"
+            stroke="#e8c547"
             strokeWidth="3"
           />
           <rect
@@ -173,7 +173,7 @@ function GaraponMachine({
             width="8"
             height="40"
             rx="4"
-            fill="#ffe14a"
+            fill="#e8c547"
             stroke="#000"
             strokeWidth="2.5"
           />

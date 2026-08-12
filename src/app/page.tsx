@@ -5,53 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
-function BingoLogo() {
-  return (
-    <div className="landing-logo" aria-hidden>
-      <svg viewBox="0 0 88 88" className="landing-logo-svg">
-        <rect
-          x="8"
-          y="8"
-          width="72"
-          height="72"
-          rx="18"
-          fill="#fff"
-          stroke="#111"
-          strokeWidth="3"
-        />
-        {[0, 1, 2].flatMap((row) =>
-          [0, 1, 2].map((col) => {
-            const x = 18 + col * 18;
-            const y = 18 + row * 18;
-            const isCenter = row === 1 && col === 1;
-            return (
-              <g key={`${row}-${col}`}>
-                <rect
-                  x={x}
-                  y={y}
-                  width="14"
-                  height="14"
-                  rx="3"
-                  fill={isCenter ? "#ffe14a" : "#ffe0ec"}
-                  stroke="#111"
-                  strokeWidth="1.5"
-                />
-                {isCenter && (
-                  <path
-                    d="M25 22.2l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"
-                    fill="#ff2d8a"
-                  />
-                )}
-              </g>
-            );
-          }),
-        )}
-      </svg>
-      <span className="landing-logo-rays" />
-    </div>
-  );
-}
-
 export default function HomePage() {
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -65,85 +18,96 @@ export default function HomePage() {
 
   return (
     <main className="landing">
+      <header className="landing-nav">
+        <Link href="/" className="landing-wordmark">
+          オリジナル<span>ビンゴ</span>
+        </Link>
+        <Link href="/create" className="landing-nav-cta">
+          ルーム作成
+        </Link>
+      </header>
+
       <section className="landing-hero">
-        <div className="landing-hero-decor" aria-hidden />
         <motion.div
           className="landing-hero-inner"
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         >
-          <BingoLogo />
+          <p className="landing-eyebrow">
+            <span>オリジナルビンゴメーカー</span>
+            <span>言葉を並べて、その場で配る</span>
+          </p>
           <h1 className="landing-brand">
-            オリジナル
-            <span className="landing-brand-bingo">ビンゴ</span>
-            メーカー
+            BINGO
+            <em>.</em>
           </h1>
           <p className="landing-hero-copy">
-            好きな言葉でオリジナルビンゴを作ってみんなで楽しもう！
+            好きな項目でカードを作り、ルームコードで集まってリアルタイムに遊ぶ。
+            抽選でも、タップ開けでも。
           </p>
+          <dl className="landing-meta">
+            <div>
+              <dt>作る</dt>
+              <dd>項目リスト</dd>
+            </div>
+            <div>
+              <dt>配る</dt>
+              <dd>ルームコード</dd>
+            </div>
+            <div>
+              <dt>遊ぶ</dt>
+              <dd>同時進行</dd>
+            </div>
+          </dl>
         </motion.div>
-        <div className="landing-wave" aria-hidden>
-          <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
-            <path
-              d="M0,40 C240,90 480,0 720,40 C960,80 1200,10 1440,45 L1440,90 L0,90 Z"
-              fill="#fff7f9"
-            />
-          </svg>
-        </div>
       </section>
+
+      <div className="landing-marquee" aria-hidden>
+        <div className="landing-marquee-track">
+          <span>
+            好きな言葉でビンゴ ✱ ホストが進行 ✱ 参加はコードひとつ ✱ リーチもビンゴもその場で ✱
+          </span>
+          <span>
+            好きな言葉でビンゴ ✱ ホストが進行 ✱ 参加はコードひとつ ✱ リーチもビンゴもその場で ✱
+          </span>
+        </div>
+      </div>
 
       <section className="landing-body">
         <motion.div
-          className="landing-card"
-          initial={{ opacity: 0, y: 24 }}
+          className="landing-slab is-create"
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12, duration: 0.4 }}
+          transition={{ delay: 0.08, duration: 0.35 }}
         >
-          <div className="landing-card-icon is-create" aria-hidden>
-            +
-          </div>
-          <h2 className="landing-card-title is-create">ルームを作成する</h2>
-          <p className="landing-card-text">
-            オリジナルのビンゴルームを作成します
+          <p className="landing-slab-kicker">Host</p>
+          <h2 className="landing-slab-title">ルームを作る</h2>
+          <p className="landing-slab-text">
+            マス数と項目を決めて、招待URLを配る側になります。
           </p>
           <Link href="/create" className="landing-btn is-create">
-            ルームを作成する
-            <span aria-hidden>›</span>
+            作成する
           </Link>
         </motion.div>
 
-        <div className="landing-or" role="separator">
-          <span>または</span>
-        </div>
-
         <motion.form
-          className="landing-card"
+          className="landing-slab is-join"
           onSubmit={handleJoin}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.22, duration: 0.4 }}
+          transition={{ delay: 0.16, duration: 0.35 }}
         >
-          <div className="landing-card-icon is-join" aria-hidden>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <circle cx="12" cy="8" r="3.5" stroke="#fff" strokeWidth="2" />
-              <path
-                d="M5 19c1.8-3.2 4-4.8 7-4.8s5.2 1.6 7 4.8"
-                stroke="#fff"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <h2 className="landing-card-title is-join">ルームに参加する</h2>
-          <p className="landing-card-text">
-            ルームコードを入力して参加します
+          <p className="landing-slab-kicker">Player</p>
+          <h2 className="landing-slab-title">ルームに入る</h2>
+          <p className="landing-slab-text">
+            主催者から受け取ったコードを入れて参加します。
           </p>
           <input
             className="landing-input"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="ルームコードを入力"
+            placeholder="ROOM CODE"
             maxLength={8}
             aria-label="ルームコード"
           />
@@ -153,15 +117,22 @@ export default function HomePage() {
             disabled={!code.trim()}
           >
             参加する
-            <span aria-hidden>›</span>
           </button>
         </motion.form>
-
-        <p className="landing-tip">
-          <span aria-hidden>ⓘ</span>
-          ルームコードは主催者から共有されます
-        </p>
       </section>
+
+      <p className="landing-tip">ルームコードは主催者から共有されます</p>
+
+      <footer className="landing-footer" aria-hidden>
+        <div className="landing-footer-track">
+          <span>
+            ORIGINAL BINGO MAKER · 作って · 配って · 遊べ · ORIGINAL BINGO MAKER ·
+          </span>
+          <span>
+            ORIGINAL BINGO MAKER · 作って · 配って · 遊べ · ORIGINAL BINGO MAKER ·
+          </span>
+        </div>
+      </footer>
     </main>
   );
 }

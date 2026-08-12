@@ -177,7 +177,7 @@ export default function HostPage() {
       >
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="brand-mark">Original Bingo Maker</p>
+            <p className="brand-mark">オリジナルビンゴメーカー</p>
             <h1 className="text-xl font-bold sm:text-2xl">ホスト進行画面</h1>
             <p className="muted text-sm">
               ルームコード <span className="code-pill">{code}</span>

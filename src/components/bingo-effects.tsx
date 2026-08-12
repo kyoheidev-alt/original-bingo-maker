@@ -58,14 +58,14 @@ export function BingoEffects({ isBingo, bingoCount, muted = false }: Props) {
         angle: 60,
         spread: 55,
         origin: { x: 0, y: 0.7 },
-        colors: ["#ff2d8a", "#ffe14a", "#ffffff", "#111111"],
+        colors: ["#c4122f", "#1e3a6e", "#f5ead2", "#e8c547"],
       });
       confetti({
         particleCount: bingoCount >= 2 ? 6 : 3,
         angle: 120,
         spread: 55,
         origin: { x: 1, y: 0.7 },
-        colors: ["#ff2d8a", "#ffe14a", "#ffffff", "#111111"],
+        colors: ["#c4122f", "#1e3a6e", "#f5ead2", "#e8c547"],
       });
       if (Date.now() < end) requestAnimationFrame(frame);
     };

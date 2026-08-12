@@ -9,7 +9,7 @@ export default function CreatePage() {
           ← トップへ
         </Link>
         <header className="mb-8 mt-4">
-          <p className="brand-mark">Original Bingo Maker</p>
+          <p className="brand-mark">オリジナルビンゴメーカー</p>
           <h1 className="page-title">ルームを作成</h1>
           <p className="lead">
             マス数・項目・モードを設定して、参加者に配るルームを作ります。

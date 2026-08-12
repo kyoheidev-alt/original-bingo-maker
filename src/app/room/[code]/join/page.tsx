@@ -59,7 +59,7 @@ export default function JoinPage() {
           ← トップへ
         </Link>
         <header className="mb-8 mt-4">
-          <p className="brand-mark">Original Bingo Maker</p>
+          <p className="brand-mark">オリジナルビンゴメーカー</p>
           <h1 className="page-title">ルームに参加</h1>
           <p className="lead">
             コード <span className="code-pill">{code}</span>

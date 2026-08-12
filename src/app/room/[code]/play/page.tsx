@@ -163,7 +163,7 @@ export default function PlayPage() {
       <div className="mx-auto w-full max-w-lg px-3 py-5 sm:px-4">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="brand-mark">Original Bingo Maker</p>
+            <p className="brand-mark">オリジナルビンゴメーカー</p>
             <h1 className="text-xl font-bold sm:text-2xl">
               {me.nickname} のカード
             </h1>
